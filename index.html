@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Huaqing Shi — Historian of East Asia</title>
+<meta name="description" content="Huaqing Shi is Assistant Professor of Asian History at Loyola University New Orleans. He studies children, wartime memory, propaganda and video games in modern East Asia.">
+<meta name="theme-color" content="#0a0c12">
+<meta property="og:title" content="Huaqing Shi — Historian of East Asia">
+<meta property="og:description" content="Assistant Professor of Asian History, Loyola University New Orleans. Explore the courses as places on a 3D world map.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23e4472b'/%3E%3Ctext x='32' y='47' font-size='42' text-anchor='middle' fill='%23fff3e2' font-family='serif' font-weight='700'%3E史%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body class="page-home">
+
+<!-- 3D world + cheap post-processing overlays -->
+<div id="stage" class="stage" aria-hidden="true"></div>
+<div class="fx fx-grade"></div>
+<div class="fx fx-vignette"></div>
+<div class="fx fx-shade"></div>
+<div class="fx fx-grain"></div>
+
+<!-- loading screen -->
+<div id="loader" class="loader" role="progressbar" aria-label="Loading the world" aria-valuemin="0" aria-valuemax="100">
+  <div class="loader-box">
+    <span class="seal">史</span>
+    <div class="loader-title">Huaqing Shi</div>
+    <div class="loader-sub label">Building the world</div>
+    <div class="bar"><div class="bar-fill"></div></div>
+    <div class="loader-row"><span class="loader-label">Waking up</span><span class="loader-pct">0%</span></div>
+    <p class="loader-tip">Drag to look around · Scroll to zoom · Click a beacon to travel</p>
+  </div>
+</div>
+
+<!-- top HUD -->
+<header class="hud-top">
+  <a class="brand" href="./" aria-label="Huaqing Shi — home">
+    <span class="seal">史</span>
+    <span><b>Huaqing Shi</b><i>Historian of East Asia</i></span>
+  </a>
+  <nav class="hud-nav" aria-label="Sections">
+    <button type="button" data-panel="profile">Profile</button>
+    <button type="button" data-panel="courses">Courses</button>
+    <button type="button" data-panel="research">Research</button>
+    <button type="button" data-panel="education">Education</button>
+    <button type="button" data-panel="contact">Contact</button>
+    <a href="https://docs.google.com/document/d/19R-UYApPD-0-eqP3osI3XKR3KpZA8CfPCKOo7I5AJzU/edit?usp=sharing" target="_blank" rel="noopener">CV ↗</a>
+  </nav>
+  <div class="hud-tools">
+    <button type="button" class="hud-tool" id="btn-reset" title="Reset the camera">Reset view</button>
+    <button type="button" class="hud-tool" id="btn-sfx" aria-pressed="false">Sound off</button>
+  </div>
+</header>
+
+<!-- title + main menu -->
+<main class="title-block">
+  <p class="label eyebrow">Assistant Professor of Asian History · Loyola University New Orleans</p>
+  <h1>Huaqing <em>Shi</em><span class="cn" lang="zh">史 · 東亞歷史</span></h1>
+  <p class="lede">Historian of the political and cultural roles of children in wartime memory, propaganda, and video games. Explore the map: every course is a place.</p>
+  <nav class="menu" aria-label="Main menu">
+    <button type="button" class="menu-item" data-panel="profile"><span class="idx">01</span>Profile<small><span class="key">1</span></small></button>
+    <button type="button" class="menu-item" data-panel="courses"><span class="idx">02</span>Courses<small><span class="key">2</span></small></button>
+    <button type="button" class="menu-item" data-panel="research"><span class="idx">03</span>Research<small><span class="key">3</span></small></button>
+    <button type="button" class="menu-item" data-panel="education"><span class="idx">04</span>Education<small><span class="key">4</span></small></button>
+    <button type="button" class="menu-item" data-panel="contact"><span class="idx">05</span>Contact<small><span class="key">5</span></small></button>
+    <button type="button" class="menu-item" id="btn-explore"><span class="idx">06</span>Explore the map<small><span class="key">M</span></small></button>
+  </nav>
+</main>
+<button type="button" class="btn ghost menu-pill" id="btn-menu">☰ Menu</button>
+
+<!-- landmark labels + selected-place card -->
+<div id="markers" class="markers"></div>
+<aside id="place-card" class="place-card" aria-live="polite">
+  <div class="glyph" lang="zh"></div>
+  <div>
+    <span class="label place-where"></span>
+    <h3 class="place-title"></h3>
+    <p class="place-text"></p>
+  </div>
+  <div class="row">
+    <a class="btn place-go" href="#">Enter course <span class="arrow">▸</span></a>
+    <span class="label"><span class="key">Enter</span></span>
+    <button type="button" class="btn ghost close" id="place-close">Back</button>
+  </div>
+</aside>
+
+<!-- ===== panels ===== -->
+<div class="scrim"></div>
+
+<section class="panel" id="panel-profile" aria-hidden="true" aria-labelledby="h-profile">
+  <header class="panel-head">
+    <span class="idx">01</span><h2 id="h-profile">Profile</h2>
+    <span class="ghost-glyph" lang="zh" aria-hidden="true">人</span>
+    <button type="button" class="panel-close"><span class="key">Esc</span> Close</button>
+  </header>
+  <div class="panel-body">
+    <div class="sheet">
+      <figure class="portrait corner"><img src="assets/portrait.jpg" alt="Portrait of Huaqing Shi" width="296" height="394" loading="lazy"></figure>
+      <div>
+        <p class="sheet-name">Dr. Huaqing Shi</p>
+        <dl class="stats">
+          <div><dt>Role</dt><dd>Assistant Professor of Asian History</dd></div>
+          <div><dt>Home base</dt><dd>Department of History, Loyola University New Orleans</dd></div>
+          <div><dt>Ph.D.</dt><dd>History, Florida State University (2024)</dd></div>
+          <div><dt>Office</dt><dd>420 Bobet Hall</dd></div>
+          <div><dt>Latest</dt><dd>Gaetano Cozzi Prize for Studies on the History of Games (2026)</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="tags" aria-label="Research interests">
+      <span class="tag hot">War &amp; memory</span><span class="tag">Childhood</span><span class="tag">Propaganda</span><span class="tag">Video games</span><span class="tag">Modern China</span><span class="tag">Modern Japan</span>
+    </div>
+    <p>Huaqing Shi serves as an Assistant Professor of Asian History at Loyola University New Orleans. He earned his Ph.D. in East Asian History from Florida State University in 2024. His research examines the political and cultural roles of children in wartime memory, propaganda, and video games.</p>
+    <p>His current book project, <em>Games of Memory: Chinese Children’s Anti-Japanese Narratives from Propaganda to Play (1921–2024)</em>, explores a century of youth-centered media. Dr. Shi has presented at national and international conferences such as the Association for Asian Studies, the Society for Military History, and the Conference of East Asian Environmental History.</p>
+    <p>At Loyola, he teaches Modern China, Modern Japan, Premodern Chinese History, East Asia through Video Games, and East Asian Food History.</p>
+    <p>
+      <a class="btn" href="https://docs.google.com/document/d/19R-UYApPD-0-eqP3osI3XKR3KpZA8CfPCKOo7I5AJzU/edit?usp=sharing" target="_blank" rel="noopener">Curriculum vitae <span class="arrow">↗</span></a>
+    </p>
+  </div>
+</section>
+
+<section class="panel" id="panel-courses" aria-hidden="true" aria-labelledby="h-courses">
+  <header class="panel-head">
+    <span class="idx">02</span><h2 id="h-courses">Courses</h2>
+    <span class="ghost-glyph" lang="zh" aria-hidden="true">課</span>
+    <button type="button" class="panel-close"><span class="key">Esc</span> Close</button>
+  </header>
+  <div class="panel-body">
+    <p>Each course is a place on the map. Pick one to travel there — every course page opens with a 3D scene you can explore.</p>
+    <div class="quests" id="quests"><!-- filled from js/data/courses.js --></div>
+  </div>
+</section>
+
+<section class="panel" id="panel-research" aria-hidden="true" aria-labelledby="h-research">
+  <header class="panel-head">
+    <span class="idx">03</span><h2 id="h-research">Research</h2>
+    <span class="ghost-glyph" lang="zh" aria-hidden="true">研</span>
+    <button type="button" class="panel-close"><span class="key">Esc</span> Close</button>
+  </header>
+  <div class="panel-body">
+    <div class="book corner prize">
+      <span class="label">Award · 2026</span>
+      <h3>Gaetano Cozzi Prize<small>for Studies on the History of Games · Fondazione Benetton Studi Ricerche</small></h3>
+    </div>
+    <p>My research examines the political and cultural roles of children in wartime memory, propaganda, and video games.</p>
+
+    <div class="label section-label">Recent publications</div>
+    <div class="cite">
+      <span class="label">Journal article · 2026 · forthcoming</span>
+      “Resistance Through Play: Children’s Anti-Japanese Games in Chinese Communist Mobilization, 1921–1945.” <em>Ludica. Annali di storia e civiltà del gioco</em> 32.
+    </div>
+    <div class="cite">
+      <span class="label">Article · under peer review</span>
+      “Young Soldiers: The Militarization of China’s Youth,” coauthored with Michael Creswell.
+    </div>
+    <div class="cite">
+      <span class="label">Digital collection · 2025</span>
+      Presentations on children and education for <em>China on Film</em>. Adam Matthew Digital.
+    </div>
+
+    <div class="label section-label">Book project</div>
+    <div class="book">
+      <span class="label">Manuscript under revision</span>
+      <h3>Games of Memory<small>Chinese Children’s Anti-Japanese Narratives from Propaganda to Play (1921–2024)</small></h3>
+      <p>A century of youth-centered media, followed from propaganda to play. Based on the dissertation “From Enemies to Frenemies” (Florida State University, 2024).</p>
+    </div>
+
+    <div class="label section-label">Awards and honors</div>
+    <dl class="stats honors">
+      <div><dt>2026</dt><dd>Gaetano Cozzi Prize for Studies on the History of Games, Fondazione Benetton Studi Ricerche</dd></div>
+      <div><dt>2025</dt><dd>Llorens Family Faculty and Staff Excellence Fellowship, Loyola University New Orleans</dd></div>
+      <div><dt>2023</dt><dd>Wright Research Paper Award (Ph.D. category), Florida State University Department of History</dd></div>
+    </dl>
+
+    <div class="label section-label">Recent talks</div>
+    <dl class="stats honors">
+      <div><dt>2027</dt><dd>“Playing for National Survival: Children’s Games and Kuomintang Wartime Mobilization, 1937–1945.” Association for Asian Studies, Boston (upcoming)</dd></div>
+      <div><dt>2025</dt><dd>“Out of the Pandemic into ChatGPT? Innovative Approaches and Practical Applications for Embracing AI in Teaching.” Roundtable, Association for Asian Studies, Columbus</dd></div>
+      <div><dt>2024</dt><dd>“From Children’s Revolution to the Cultural Revolution (1964–1976).” Southeast Regional Conference of the Association for Asian Studies, Winston-Salem</dd></div>
+    </dl>
+    <p><a class="btn ghost" href="https://docs.google.com/document/d/19R-UYApPD-0-eqP3osI3XKR3KpZA8CfPCKOo7I5AJzU/edit?usp=sharing" target="_blank" rel="noopener">Full list, with book reviews, in the CV <span class="arrow">↗</span></a></p>
+  </div>
+</section>
+
+<section class="panel" id="panel-education" aria-hidden="true" aria-labelledby="h-education">
+  <header class="panel-head">
+    <span class="idx">04</span><h2 id="h-education">Education</h2>
+    <span class="ghost-glyph" lang="zh" aria-hidden="true">學</span>
+    <button type="button" class="panel-close"><span class="key">Esc</span> Close</button>
+  </header>
+  <div class="panel-body">
+    <div class="timeline-v">
+      <div class="node">
+        <span class="when">2016 – 2024</span>
+        <h3>Ph.D. in History</h3>
+        <p>Florida State University (FSU)</p>
+        <div class="tags"><span class="tag">East Asian History</span><span class="tag">American History</span><span class="tag">War and Society</span><span class="tag">Religion</span></div>
+      </div>
+      <div class="node">
+        <span class="when">2014 – 2016</span>
+        <h3>M.A. in History</h3>
+        <p>Florida State University (FSU)</p>
+      </div>
+      <div class="node">
+        <span class="when">2009 – 2013</span>
+        <h3>B.A. in History</h3>
+        <p>Hebei University, China</p>
+        <div class="tags"><span class="tag">Chinese History</span><span class="tag">World History</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="panel-contact" aria-hidden="true" aria-labelledby="h-contact">
+  <header class="panel-head">
+    <span class="idx">05</span><h2 id="h-contact">Contact</h2>
+    <span class="ghost-glyph" lang="zh" aria-hidden="true">信</span>
+    <button type="button" class="panel-close"><span class="key">Esc</span> Close</button>
+  </header>
+  <div class="panel-body">
+    <p>Drop me a line so we can collaborate!</p>
+    <dl class="stats contact-lines">
+      <div><dt>Email</dt><dd><a href="mailto:hshi@loyno.edu">hshi@loyno.edu</a></dd></div>
+      <div><dt>Office</dt><dd>420 Bobet Hall, Loyola University New Orleans</dd></div>
+      <div><dt>Faculty page</dt><dd><a href="https://cas.loyno.edu/academics/faculty-and-staff-directory/huaqing-shi" target="_blank" rel="noopener">Loyola directory ↗</a></dd></div>
+    </dl>
+    <div class="label section-label">Send a message</div>
+    <form class="form" id="contact-form">
+      <label><span class="label">Name</span><input name="name" autocomplete="name" required></label>
+      <label><span class="label">Email</span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span class="label">Message</span><textarea name="message" required></textarea></label>
+      <div><button class="btn" type="submit">Open in my email app <span class="arrow">▸</span></button></div>
+      <p class="notice">This opens a ready-to-send draft in your own email program — nothing is stored on this site.</p>
+    </form>
+  </div>
+</section>
+
+<!-- bottom HUD -->
+<footer class="hud-bottom">
+  <div class="hints" aria-hidden="true">
+    <span class="desktop"><span class="key">Drag</span> Look around</span>
+    <span class="desktop"><span class="key">Scroll</span> Zoom</span>
+    <span><span class="key">Click</span> A beacon to travel</span>
+  </div>
+  <div class="copyright">© <span id="year">2026</span> Huaqing Shi · Every model and texture here is generated by code</div>
+</footer>
+
+<noscript><style>.loader{display:none}</style></noscript>
+<script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

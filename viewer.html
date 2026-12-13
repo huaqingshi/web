@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene viewer</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d12; color: #ece3d0; font: 13px/1.4 ui-monospace, Consolas, monospace; overflow: hidden; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  #bar { position: fixed; left: 12px; top: 12px; background: rgba(10,12,18,.7); padding: 8px 12px; border: 1px solid rgba(236,227,208,.2); }
+  #bar a { color: #ffc857; margin-right: 10px; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"><span id="status">loading…</span></div>
+<script type="module">
+  // Developer tool: open viewer.html?scene=<file name in js/scenes without .js> to look at one scene on its own.
+  import { Stage } from './js/core/stage.js';
+  import { sound } from './js/core/audio.js';
+  const name = new URLSearchParams(location.search).get('scene') || 'world';
+  const status = document.getElementById('status');
+  const stage = new Stage(document.getElementById('stage'), {
+    onProgress: (f, label) => { status.textContent = `${Math.round(f * 100)}%  ${label}`; },
+    onReady: () => { window.__ready = true; },
+    onFrame: () => { if (stage.fps) status.textContent = `${name} · ${stage.fps.toFixed(0)} fps · ${stage.renderer.info.render.calls} calls · ${(stage.renderer.info.render.triangles / 1000).toFixed(0)}k tris`; },
+  });
+  window.__stage = stage;
+  addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') stage.walker.toggle(); else if (e.key === 'm' || e.key === 'M') sound.toggle(); else if (e.key === 'Escape' && !stage.walker.locked) stage.walker.exit(); }); // F: walk mode · M: sound
+  try {
+    const mod = await import(`./js/scenes/${name}.js`);
+    await stage.load(mod.default);
+    sound.init(null); sound.scene(mod.default); window.__sound = sound;
+    stage.hooks.onFootstep = (side, running) => sound.step(side, running);
+  } catch (e) { status.textContent = 'ERROR: ' + e.message; console.error(e); window.__error = String(e.stack || e); window.__ready = true; }
+</script>
+</body>
+</html>
